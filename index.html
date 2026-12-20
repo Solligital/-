@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>СтройУют — Каталог мебели от 3 салонов</title>
+  <style>
+    :root {
+      --forest: #1B3B2B;
+      --forest-dark: #132A1E;
+      --sage: #7A9D7E;
+      --bg: #F7F5EF;
+      --surface: #FFFFFF;
+      --surface-soft: #F1EFE8;
+      --text: #1A1A1A;
+      --muted: #666B67;
+      --gold: #C5A059;
+      --gold-hover: #B08B43;
+      --border: #E4DFD4;
+      --radius: 14px;
+      --shadow: 0 6px 22px rgba(27, 59, 43, 0.05);
+      --transition: all 0.25s ease;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; font-size: inherit; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+
+    /* Двухуровневая шапка в стиле крупного мебельного каталога */
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    .top-bar { background: var(--forest-dark); color: #D5DFD8; font-size: 13px; padding: 7px 0; }
+    .top-bar-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .top-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .top-links a:hover { color: var(--gold); }
+    .main-bar { padding: 14px 0; }
+    .main-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .logo { font-size: 24px; font-weight: 800; color: var(--forest); letter-spacing: -0.4px; white-space: nowrap; }
+    .logo span { color: var(--gold); }
+    .catalog-pill-btn {
+      background: var(--forest);
+      color: #FFF;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .catalog-pill-btn:hover { background: var(--forest-dark); }
+    .search-box { flex: 1; max-width: 480px; position: relative; }
+    .search-box input {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      outline: none;
+      transition: var(--transition);
+    }
+    .search-box input:focus { border-color: var(--forest); background: var(--surface); }
+    .header-actions { display: flex; align-items: center; gap: 14px; }
+    .header-phone { font-weight: 700; color: var(--forest); white-space: nowrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-primary { background: var(--forest); color: #FFF; }
+    .btn-primary:hover { background: var(--forest-dark); }
+    .btn-gold { background: var(--gold); color: #FFF; }
+    .btn-gold:hover { background: var(--gold-hover); }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--forest); color: var(--forest); }
+
+    /* Хлебные крошки и заголовок раздела */
+    .breadcrumbs { display: flex; gap: 8px; font-size: 13px; color: var(--muted); padding: 18px 0 8px; }
+    .page-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+    h1 { font-size: 32px; font-weight: 800; color: var(--forest); }
+    .head-count { font-size: 15px; color: var(--muted); font-weight: 500; }
+
+    /* Горизонтальная лента визуальных категорий (как на референсе) */
+    .visual-cats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .vcat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .vcat-card:hover { border-color: var(--sage); transform: translateY(-2px); }
+    .vcat-card.active { border-color: var(--forest); background: #EDF2ED; box-shadow: var(--shadow); }
+    .vcat-icon { color: var(--forest); height: 46px; display: flex; align-items: center; justify-content: center; }
+    .vcat-name { font-size: 14px; font-weight: 600; color: var(--text); }
+
+    /* Основная двухколоночная сетка: левый сайдбар фильтров + правый каталог */
+    .catalog-layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Левая панель фильтров */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .filter-group { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .filter-group:last-of-type { border-bottom: none; margin-bottom: 12px; padding-bottom: 0; }
+    .filter-title { font-size: 14px; font-weight: 700; color: var(--forest); margin-bottom: 12px; }
+    .price-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .price-inputs input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 13px;
+    }
+    .check-list { display: flex; flex-direction: column; gap: 8px; }
+    .check-item { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; color: var(--text); }
+    .check-item input[type="checkbox"] { accent-color: var(--forest); width: 16px; height: 16px; cursor: pointer; }
+    .color-filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cf-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #FFF;
+      box-shadow: 0 0 0 1px var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .cf-dot.active { box-shadow: 0 0 0 2px var(--gold); transform: scale(1.1); }
+
+    /* Панель сортировки и мобильная кнопка фильтров */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .mobile-filter-toggle { display: none; }
+    .sort-select {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Сетка карточек товаров (3 колонки справа от фильтра) */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    .product-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(27, 59, 43, 0.1); }
+    .svg-stage {
+      --swatch-bg: #E3EAE3;
+      height: 175px;
+      border-radius: 12px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--forest);
+      margin-bottom: 12px;
+      position: relative;
+      transition: var(--transition);
+    }
+    .salon-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--forest);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .card-price { font-size: 21px; font-weight: 800; color: var(--forest); margin-bottom: 4px; }
+    .card-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; line-height: 1.35; }
+    .card-spec { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .card-meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .swatches { display: flex; gap: 6px; }
+    .swatch-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2px solid #FFF;
+      box-shadow: 0 0 0 1px var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .swatch-dot.active, .swatch-dot:hover { box-shadow: 0 0 0 2px var(--gold); transform: scale(1.15); }
+    .rating-tag { font-size: 12.5px; font-weight: 600; color: var(--forest); }
+    .rating-tag span { color: var(--gold); }
+    .card-delivery { font-size: 12px; color: var(--sage); font-weight: 600; margin-bottom: 12px; }
+    .card-actions { display: flex; gap: 8px; }
+    .card-actions .btn { flex: 1; padding: 9px 12px; font-size: 13px; }
+
+    /* Блок 3 салонов и FAQ внизу страницы */
+    .info-section { margin-top: 56px; }
+    .info-section h2 { font-size: 26px; color: var(--forest); margin-bottom: 20px; }
+    .stores-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .store-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .faq-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 24px; }
+    .faq-item { border-bottom: 1px solid var(--border); padding: 18px 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; cursor: pointer; color: var(--forest); }
+    .faq-a { display: none; margin-top: 10px; color: var(--muted); font-size: 14.5px; }
+    .faq-item.open .faq-a { display: block; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 42, 30, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 26px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+    .form-col { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+    .input { padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); width: 100%; }
+
+    footer { background: var(--forest-dark); color: #D5DFD8; padding: 32px 0; margin-top: 56px; font-size: 14px; }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .socials { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .socials a { padding: 6px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: #FFF; font-weight: 600; font-size: 13px; }
+    .socials a:hover { background: var(--gold); }
+
+    @media (max-width: 1080px) {
+      .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .catalog-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .sidebar.open { display: block; }
+      .mobile-filter-toggle { display: inline-flex; }
+      .visual-cats { grid-template-columns: repeat(3, 1fr); }
+      .stores-grid { grid-template-columns: 1fr; }
+      .search-box, .header-phone { display: none; }
+    }
+    @media (max-width: 540px) {
+      .products-grid { grid-template-columns: 1fr; }
+      .visual-cats { grid-template-columns: repeat(2, 1fr); }
+      h1 { font-size: 25px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="main-bar">
+      <div class="container main-bar-row">
+        <a href="#" class="logo" id="resetAllLogo">Строй<span>Уют</span></a>
+
+        <nav class="top-nav-tabs" id="topNavTabs">
+          <button type="button" class="nav-tab-btn active" data-view="catalog">Каталог</button>
+          <button type="button" class="nav-tab-btn" data-view="about">О нас</button>
+          <button type="button" class="nav-tab-btn" data-view="delivery">Доставка</button>
+        </nav>
+
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Поиск мебели (Осло, Верона, Лофт)...">
+        </div>
+
+        <div class="header-actions">
+          <a href="tel:+79991234567" class="header-phone">+7 (999) 123-45-67</a>
+          <button type="button" class="btn btn-outline" id="openCallBtn">Заказать звонок</button>
+          <button type="button" class="btn btn-gold" id="openCartBtn">Корзина (<span id="headerCartCount">0</span>)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="view-catalog" class="view-section">
+      <div class="page-head">
+        <h1 id="pageTitle">Каталог мебели от 3 салонов</h1>
+        <span class="head-count" id="headCount">22 модели</span>
+
+    </div>
+    <!-- Горизонтальная лента визуальных категорий с SVG-иконками нашей мебели -->
+    <div class="visual-cats" id="visualCats">
+      <div class="vcat-card active" data-cat="Все">
+        <div class="vcat-icon">
+          <svg width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="15" height="10" rx="2"/><rect x="25" y="4" width="15" height="10" rx="2"/><rect x="4" y="18" width="15" height="10" rx="2"/><rect x="25" y="18" width="15" height="10" rx="2"/></svg>
+        </div>
+        <div class="vcat-name">Все товары</div>
+      </div>
+
+      <div class="vcat-card" data-cat="Диваны">
+        <div class="vcat-icon">
+          <svg width="54" height="34" viewBox="0 0 54 34" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="12" width="38" height="13" rx="3"/><rect x="11" y="5" width="32" height="8" rx="2"/><rect x="4" y="14" width="5" height="13" rx="2"/><rect x="45" y="14" width="5" height="13" rx="2"/><line x1="11" y1="25" x2="11" y2="30"/><line x1="43" y1="25" x2="43" y2="30"/></svg>
+        </div>
+        <div class="vcat-name">Диваны</div>
+      </div>
+
+      <div class="vcat-card" data-cat="Шкафы">
+        <div class="vcat-icon">
+          <svg width="44" height="38" viewBox="0 0 44 38" fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="3" width="24" height="30" rx="2"/><line x1="22" y1="3" x2="22" y2="33"/><circle cx="19" cy="18" r="1"/><circle cx="25" cy="18" r="1"/><line x1="13" y1="33" x2="13" y2="36"/><line x1="31" y1="33" x2="31" y2="36"/></svg>
+        </div>
+        <div class="vcat-name">Шкафы</div>
+      </div>
+
+      <div class="vcat-card" data-cat="Кровати">
+        <div class="vcat-icon">
+          <svg width="54" height="34" viewBox="0 0 54 34" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="6" width="38" height="9" rx="2"/><rect x="6" y="15" width="42" height="11" rx="2"/><rect x="12" y="10" width="12" height="5" rx="1.5"/><rect x="30" y="10" width="12" height="5" rx="1.5"/><line x1="9" y1="26" x2="9" y2="31"/><line x1="45" y1="26" x2="45" y2="31"/></svg>
+        </div>
+        <div class="vcat-name">Кровати</div>
+      </div>
+
+      <div class="vcat-card" data-cat="Столы">
+        <div class="vcat-icon">
+          <svg width="54" height="34" viewBox="0 0 54 34" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="9" width="42" height="5" rx="1.5"/><line x1="12" y1="14" x2="12" y2="30"/><line x1="42" y1="14" x2="42" y2="30"/><line x1="12" y1="20" x2="42" y2="20"/></svg>
+        </div>
+        <div class="vcat-name">Столы</div>
+      </div>
+    </div>
+
+    <div class="catalog-layout">
+      <!-- Левая панель фильтров -->
+      <aside class="sidebar" id="filterSidebar">
+        <div class="filter-group">
+          <div class="filter-title">Цена, ₽</div>
+          <div class="price-inputs">
+            <input type="number" id="priceMin" placeholder="от 8 000">
+            <input type="number" id="priceMax" placeholder="до 75 000">
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-title">Наличие в 3 салонах</div>
+          <div class="check-list">
+            <label class="check-item"><input type="checkbox" class="salon-filter" value="Центр"> Салон №1 (ул. Центральная, 12)</label>
+            <label class="check-item"><input type="checkbox" class="salon-filter" value="Север"> Салон №2 (пр. Мира, 45)</label>
+            <label class="check-item"><input type="checkbox" class="salon-filter" value="Юг"> Салон №3 (ул. Садовая, 8)</label>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-title">Особенности и конструкция</div>
+          <div class="check-list">
+            <label class="check-item"><input type="checkbox" class="feat-filter" value="Спальное место"> Со спальным местом</label>
+            <label class="check-item"><input type="checkbox" class="feat-filter" value="Ящик для белья"> Ящик / ниша для хранения</label>
+            <label class="check-item"><input type="checkbox" class="feat-filter" value="Массив дерева"> Натуральный массив / шпон</label>
+            <label class="check-item"><input type="checkbox" class="feat-filter" value="Рассрочка 0%"> Доступна рассрочка 0%</label>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-title">Цвет исполнения</div>
+          <div class="color-filter-row" id="sidebarColorFilter">
+            <button type="button" class="cf-dot" style="background:#7A9D7E;" title="Шалфей" data-color="Шалфей"></button>
+            <button type="button" class="cf-dot" style="background:#3E4240;" title="Графит" data-color="Графит"></button>
+            <button type="button" class="cf-dot" style="background:#E8DFC8;" title="Крем" data-color="Крем"></button>
+            <button type="button" class="cf-dot" style="background:#8C6239;" title="Лесной орех" data-color="Лесной орех"></button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-outline" style="width: 100%;" id="resetFiltersBtn">Сбросить фильтры</button>
+      </aside>
+      <!-- Правая часть: сортировка + витрина карточек -->
+      <div>
+        <div class="toolbar">
+          <button type="button" class="btn btn-outline mobile-filter-toggle" id="mobileFilterBtn">Фильтры</button>
+          <div class="muted" id="shownStatus">Показано: 22 товара</div>
+          <select class="sort-select" id="sortSelect">
+            <option value="popular">По популярности</option>
+            <option value="price-asc">Сначала дешевле</option>
+            <option value="price-desc">Сначала дороже</option>
+            <option value="rating">По рейтингу</option>
+          </select>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+      </div>
+    </div>
+
+    <!-- Блок 3 салонов внизу каталога (без плашек + увеличение текста при наведении) -->
+    <section class="info-section" id="storesSection">
+      <h2>Наши 3 салона «СтройУют»</h2>
+      <div class="clean-grid-3" style="border-top: 1px solid var(--border); padding-top: 24px;">
+        <div class="clean-hover-block">
+          <h3 style="color: var(--forest); margin-bottom: 6px;">Салон №1 — Центральный</h3>
+          <p class="muted" style="margin-bottom: 6px;">ул. Центральная, 12 • Ежедневно 10:00–20:00</p>
+          <p style="font-weight: 700; color: var(--forest);">+7 (999) 123-45-01</p>
+        </div>
+        <div class="clean-hover-block">
+          <h3 style="color: var(--forest); margin-bottom: 6px;">Салон №2 — Северный</h3>
+          <p class="muted" style="margin-bottom: 6px;">пр. Мира, 45 • Ежедневно 10:00–20:00</p>
+          <p style="font-weight: 700; color: var(--forest);">+7 (999) 123-45-02</p>
+        </div>
+        <div class="clean-hover-block">
+          <h3 style="color: var(--forest); margin-bottom: 6px;">Салон №3 — Южный</h3>
+          <p class="muted" style="margin-bottom: 6px;">ул. Садовая, 8 • Ежедневно 10:00–20:00</p>
+          <p style="font-weight: 700; color: var(--forest);">+7 (999) 123-45-03</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Блок частых вопросов (без белой плашки + увеличение при наведении + плавный аккордеон) -->
+    <section class="info-section" id="faqSection">
+      <h2>Часто задаваемые вопросы</h2>
+      <div class="clean-faq-list">
+        <div class="faq-item clean-hover-block">
+          <div class="faq-q"><span>Как быстро доставляется мебель из 3 салонов?</span><i class="faq-plus">+</i></div>
+          <div class="faq-a">Модели в наличии на складах салонов (ул. Центральная, 12; пр. Мира, 45; ул. Садовая, 8) доставляем по городу на следующий день или в удобное для вас 2-часовое окно.</div>
+        </div>
+        <div class="faq-item clean-hover-block">
+          <div class="faq-q"><span>Можно ли выбрать другой цвет ткани или корпуса?</span><i class="faq-plus">+</i></div>
+          <div class="faq-a">Да, для всех диванов, кроватей, шкафов и столов доступны 4 базовых оттенка (Шалфей, Графит, Крем, Лесной орех) и более 120 вариантов обивки в наших шоурумах.</div>
+        </div>
+        <div class="faq-item clean-hover-block">
+          <div class="faq-q"><span>Действует ли рассрочка 0% на весь каталог?</span><i class="faq-plus">+</i></div>
+          <div class="faq-a">Да, рассрочка без первого взноса и переплат на 6 или 12 месяцев оформляется за 5 минут в любом из 3 салонов «СтройУют».</div>
+        </div>
+        <div class="faq-item clean-hover-block">
+          <div class="faq-q"><span>Какая гарантия предоставляется на мебель?</span><i class="faq-plus">+</i></div>
+          <div class="faq-a">На всю мебель действует официальная гарантия 2 года по договору на каркас, механизмы трансформации и фурнитуру.</div>
+        </div>
+      </div>
+    </section>
+    </div> <!-- закрытие view-catalog -->
+
+    <!-- ВКЛАДКА 2: О НАС (без белых плашек, расширенная информация + увеличение текста при наведении) -->
+    <div id="view-about" class="view-section" style="display: none; padding-top: 32px; padding-bottom: 48px;">
+      <div class="page-head">
+        <h1>О компании «СтройУют»</h1>
+      </div>
+
+      <div class="clean-hover-block" style="max-width: 860px; margin-bottom: 36px;">
+        <p style="font-size: 17px; color: var(--text); margin-bottom: 14px; line-height: 1.65;">
+          Сеть салонов премиальной мебели «СтройУют» работает с 2011 года. За 15 лет мы выросли из небольшой семейной мастерской в сеть из 3 просторных выставочных салонов, где собрано более 500 моделей мягкой и корпусной мебели для гостиной, спальни, кухни и кабинета.
+        </p>
+        <p class="muted" style="font-size: 15.5px; line-height: 1.65;">
+          Мы отказываемся от дешёвых пустотелых каркасов и токсичных клеев: в основе наших диванов и кроватей — сухой калиброванный брус хвойных пород, березовая фанера, независимые пружинные блоки и европейская фурнитура с доводчиками. Каждый салон связан с собственным региональным складом, поэтому 80% ассортимента готово к отгрузке уже на следующий день после заказа.
+        </p>
+      </div>
+
+      <div class="clean-grid-3" style="border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 28px 0; margin-bottom: 36px;">
+        <div class="clean-hover-block">
+          <div style="font-size: 38px; font-weight: 800; color: var(--gold); margin-bottom: 6px;">15 лет</div>
+          <p style="font-weight: 600; color: var(--forest); margin-bottom: 4px;">Опыт с 2011 года</p>
+          <p class="muted" style="font-size: 14px;">Десятки тысяч обустроенных квартир и загородных домов по всей области.</p>
+        </div>
+        <div class="clean-hover-block">
+          <div style="font-size: 38px; font-weight: 800; color: var(--gold); margin-bottom: 6px;">3 салона</div>
+          <p style="font-weight: 600; color: var(--forest); margin-bottom: 4px;">В разных районах города</p>
+          <p class="muted" style="font-size: 14px;">Удобный подъезд, бесплатная парковка и выставочные залы площадью от 450 м².</p>
+        </div>
+        <div class="clean-hover-block">
+          <div style="font-size: 38px; font-weight: 800; color: var(--gold); margin-bottom: 6px;">500+</div>
+          <p style="font-weight: 600; color: var(--forest); margin-bottom: 4px;">Моделей в наличии</p>
+          <p class="muted" style="font-size: 14px;">Прямые и угловые диваны, шкафы-купе, кровати с подъёмным механизмом и столы.</p>
+        </div>
+      </div>
+
+      <div class="clean-grid-3">
+        <div class="clean-hover-block">
+          <h3 style="color: var(--forest); margin-bottom: 8px;">Прямые поставки с фабрик</h3>
+          <p class="muted">Работаем без цепочки посредников, поэтому сохраняем честную цену на мебель с массива дуба, бука и премиального велюра.</p>
+        </div>
+        <div class="clean-hover-block">
+          <h3 style="color: var(--forest); margin-bottom: 8px;">Собственная служба сервиса</h3>
+          <p class="muted">Штатные экипажи доставки и мастера сборки с опытом от 5 лет. Привезём, аккуратно занесём и соберём мебель за один визит.</p>
+        </div>
+        <div class="clean-hover-block">
+          <h3 style="color: var(--forest); margin-bottom: 8px;">Индивидуальный подбор</h3>
+          <p class="muted">В каждом из 3 салонов представлено более 150 образцов тканей с защитой «антикоготь» и 40 вариантов древесных декоров.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 3: ДОСТАВКА (верх без плашек + детализированная карта + интерактивные карточки 3 салонов) -->
+    <div id="view-delivery" class="view-section" style="display: none; padding-top: 32px; padding-bottom: 48px;">
+      <div class="page-head">
+        <h1>Доставка, оплата и наши 3 салона</h1>
+      </div>
+
+      <!-- Верхние условия без плашек, с плавным увеличением текста при наведении -->
+      <div class="clean-grid-3" style="border-bottom: 1px solid var(--border); padding-bottom: 32px; margin-bottom: 36px;">
+        <div class="clean-hover-block">
+          <h3 style="color: var(--forest); margin-bottom: 8px;">Курьерская доставка по городу</h3>
+          <p class="muted">Привезём заказ на следующий день в удобный 2-часовой интервал. Стоимость до подъезда — 900 ₽, при покупке от 40 000 ₽ — бесплатно.</p>
+        </div>
+        <div class="clean-hover-block">
+          <h3 style="color: var(--forest); margin-bottom: 8px;">Самовывоз из 3 салонов</h3>
+          <p class="muted">Забрать мебель со склада любого из 3 салонов «СтройУют» можно бесплатно в день покупки. Поможем с проверкой и погрузкой.</p>
+        </div>
+        <div class="clean-hover-block">
+          <h3 style="color: var(--forest); margin-bottom: 8px;">Оплата и рассрочка 0%</h3>
+          <p class="muted">Оплата картой, по СБП или наличными при получении. Также доступна честная рассрочка 0% на 6 или 12 месяцев без первого взноса.</p>
+        </div>
+      </div>
+
+      <!-- Детализированная карта города с рекой, кварталами, дорогами и маркерами 1, 2, 3 -->
+      <div class="store-card" style="margin-bottom: 24px; padding: 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+          <h3>Карта салонов «СтройУют»</h3>
+          <span class="muted" style="font-size:13px;">Нажмите на маркер 1, 2, 3 или на карточку салона ниже</span>
+        </div>
+
+        <svg viewBox="0 0 920 340" width="100%" height="320" style="border-radius: 12px; background: #EDEAE1; display: block;">
+          <rect width="920" height="340" fill="#EDEAE1"/>
+
+          <!-- Жилые кварталы и здания -->
+          <g fill="#E2DDD0">
+            <rect x="35" y="25" width="185" height="95" rx="8"/>
+            <rect x="295" y="22" width="215" height="92" rx="8"/>
+            <rect x="680" y="25" width="205" height="105" rx="8"/>
+            <rect x="42" y="190" width="185" height="115" rx="8"/>
+            <rect x="305" y="185" width="225" height="120" rx="8"/>
+            <rect x="685" y="195" width="200" height="110" rx="8"/>
+          </g>
+          <!-- Контуры домов в кварталах -->
+          <g fill="#D6D0C2">
+            <rect x="52" y="40" width="54" height="24" rx="3"/>
+            <rect x="148" y="82" width="56" height="26" rx="3"/>
+            <rect x="315" y="38" width="70" height="26" rx="3"/>
+            <rect x="415" y="74" width="76" height="26" rx="3"/>
+            <rect x="705" y="42" width="64" height="28" rx="3"/>
+            <rect x="795" y="88" width="68" height="26" rx="3"/>
+            <rect x="60" y="210" width="68" height="28" rx="3"/>
+            <rect x="145" y="260" width="64" height="26" rx="3"/>
+            <rect x="325" y="205" width="78" height="26" rx="3"/>
+            <rect x="705" y="215" width="68" height="26" rx="3"/>
+          </g>
+
+          <!-- Парковые зоны и деревья -->
+          <path d="M115 48 c42 -12 88 10 92 48 c-16 26 -68 26 -92 0 z" fill="#D2DFCE"/>
+          <path d="M725 215 c46 -12 98 8 102 50 c-18 28 -78 28 -102 0 z" fill="#D2DFCE"/>
+          <g fill="#A8BEA3">
+            <circle cx="145" cy="72" r="7"/><circle cx="164" cy="68" r="9"/><circle cx="176" cy="82" r="6"/>
+            <circle cx="760" cy="240" r="8"/><circle cx="782" cy="235" r="10"/><circle cx="795" cy="252" r="7"/>
+          </g>
+
+          <!-- Река и набережная -->
+          <path d="M562 0 C 540 110, 602 220, 570 340" stroke="#C2D7DF" stroke-width="32" fill="none"/>
+          <path d="M562 0 C 540 110, 602 220, 570 340" stroke="#AAC4CE" stroke-width="2" stroke-dasharray="10 8" fill="none"/>
+
+          <!-- Дорожная сеть и мосты -->
+          <path d="M0 158 Q 460 138 920 168" stroke="#FFFFFF" stroke-width="24" fill="none"/>
+          <path d="M0 158 Q 460 138 920 168" stroke="#D5CFC2" stroke-width="1.5" stroke-dasharray="7 7" fill="none"/>
+          <path d="M258 0 L 278 340" stroke="#FFFFFF" stroke-width="18" fill="none"/>
+          <path d="M648 0 L 632 340" stroke="#FFFFFF" stroke-width="18" fill="none"/>
+          <path d="M0 76 L 920 86" stroke="#FFFFFF" stroke-width="11" fill="none"/>
+          <path d="M0 256 L 920 248" stroke="#FFFFFF" stroke-width="11" fill="none"/>
+
+          <!-- Мост через реку -->
+          <rect x="546" y="141" width="38" height="26" rx="3" fill="#FFFFFF" stroke="#C6BFB0" stroke-width="1.5"/>
+
+          <!-- Подписи улиц -->
+          <text x="335" y="162" fill="#777C76" font-size="11" font-weight="700" letter-spacing="1.3">ЦЕНТРАЛЬНЫЙ ПРОСПЕКТ</text>
+          <text x="128" y="96" fill="#5F755E" font-size="10" font-weight="700">ГОРОДСКОЙ ПАРК</text>
+          <text x="738" y="266" fill="#5F755E" font-size="10" font-weight="700">ЮЖНЫЙ СКВЕР</text>
+          <text x="265" y="42" fill="#838781" font-size="10" font-weight="600" transform="rotate(86 265 42)">УЛ. ЦЕНТРАЛЬНАЯ</text>
+          <text x="645" y="38" fill="#838781" font-size="10" font-weight="600" transform="rotate(93 645 38)">ПР-Т МИРА</text>
+          <text x="80" y="252" fill="#838781" font-size="10" font-weight="600">УЛ. САДОВАЯ</text>
+
+          <!-- Маркер 1 -->
+          <g class="map-pin" data-salon-idx="0" data-store="Салон №1 — ул. Центральная, 12 • Ежедневно 10:00–20:00 • Тел.: +7 (999) 123-45-01">
+            <circle class="pin-halo" cx="266" cy="148" r="25" fill="rgba(197, 160, 89, 0)"/>
+            <circle class="pin-core" cx="266" cy="148" r="17" fill="#1B3B2B" stroke="#C5A059" stroke-width="3"/>
+            <text x="266" y="153" text-anchor="middle" fill="#FFF" font-size="13" font-weight="700">1</text>
+          </g>
+
+          <!-- Маркер 2 -->
+          <g class="map-pin" data-salon-idx="1" data-store="Салон №2 — пр. Мира, 45 • Ежедневно 10:00–20:00 • Тел.: +7 (999) 123-45-02">
+            <circle class="pin-halo" cx="642" cy="83" r="25" fill="rgba(197, 160, 89, 0)"/>
+            <circle class="pin-core" cx="642" cy="83" r="17" fill="#1B3B2B" stroke="#C5A059" stroke-width="3"/>
+            <text x="642" y="88" text-anchor="middle" fill="#FFF" font-size="13" font-weight="700">2</text>
+          </g>
+
+          <!-- Маркер 3 -->
+          <g class="map-pin" data-salon-idx="2" data-store="Салон №3 — ул. Садовая, 8 • Ежедневно 10:00–20:00 • Тел.: +7 (999) 123-45-03">
+            <circle class="pin-halo" cx="460" cy="252" r="25" fill="rgba(197, 160, 89, 0)"/>
+            <circle class="pin-core" cx="460" cy="252" r="17" fill="#1B3B2B" stroke="#C5A059" stroke-width="3"/>
+            <text x="460" y="257" text-anchor="middle" fill="#FFF" font-size="13" font-weight="700">3</text>
+          </g>
+        </svg>
+
+        <div id="mapTooltip" style="margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--bg);border-left:4px solid var(--gold);font-size:14px;font-weight:500;">
+          Выберите салон на карте или нажмите на карточку ниже, чтобы подсветить адрес.
+        </div>
+      </div>
+
+      <!-- 3 карточки салонов под картой (подгорают и увеличиваются при клике) -->
+      <div class="stores-grid" id="deliveryStoresGrid">
+        <div class="store-card salon-select-card" data-salon-idx="0">
+          <h3>1. Салон «Центральный»</h3>
+          <p class="muted" style="margin: 6px 0;">ул. Центральная, 12 • Ежедневно 10:00–20:00</p>
+          <p style="font-weight: 700; color: var(--forest);">+7 (999) 123-45-01</p>
+        </div>
+        <div class="store-card salon-select-card" data-salon-idx="1">
+          <h3>2. Салон «Северный»</h3>
+          <p class="muted" style="margin: 6px 0;">пр. Мира, 45 • Ежедневно 10:00–20:00</p>
+          <p style="font-weight: 700; color: var(--forest);">+7 (999) 123-45-02</p>
+        </div>
+        <div class="store-card salon-select-card" data-salon-idx="2">
+          <h3>3. Салон «Южный»</h3>
+          <p class="muted" style="margin: 6px 0;">ул. Садовая, 8 • Ежедневно 10:00–20:00</p>
+          <p style="font-weight: 700; color: var(--forest);">+7 (999) 123-45-03</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+
+  <!-- ФУТЕР -->
+  <footer>
+    <div class="container footer-row">
+      <div>
+        <strong>СтройУют</strong> © 2026 • Сеть из 3 мебельных салонов • <a href="tel:+79991234567" style="color: var(--gold); font-weight: 700;">+7 (999) 123-45-67</a>
+      </div>
+      <div class="socials" id="socialLinks">
+        <span>Разработка — SOLLIGITAL:</span>
+        <a href="#" data-net="vk" target="_blank" rel="noopener noreferrer">ВК</a>
+        <a href="#" data-net="max" target="_blank" rel="noopener noreferrer">MAX</a>
+        <a href="#" data-net="tg" target="_blank" rel="noopener noreferrer">Telegram</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ЗАКАЗАТЬ ЗВОНОК -->
+  <div class="modal-bg" id="callModal">
+    <div class="modal">
+      <button type="button" class="modal-close" data-close="callModal">&times;</button>
+      <h3>Заказать звонок</h3>
+      <p class="muted">Оставьте телефон — менеджер «СтройУют» перезвонит за 5 минут.</p>
+      <form class="form-col" id="callForm">
+        <input type="text" class="input" placeholder="Ваше имя" required>
+        <input type="tel" class="input" placeholder="+7 (___) ___-__-__" required>
+        <button type="submit" class="btn btn-gold">Жду звонка</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: КОРЗИНА И ОФОРМЛЕНИЕ ЗАКАЗА -->
+  <div class="modal-bg" id="cartModal">
+    <div class="modal">
+      <button type="button" class="modal-close" data-close="cartModal">&times;</button>
+      <h3>Корзина и оформление заказа</h3>
+      <div id="cartItemsList" style="margin: 12px 0; font-size: 14px;"></div>
+      <p style="font-weight: 700; color: var(--forest); margin-bottom: 8px;" id="cartModalTotal">Итого: 0 ₽</p>
+      <form class="form-col" id="orderForm">
+        <input type="text" class="input" placeholder="Ваше имя" required>
+        <input type="tel" class="input" placeholder="+7 (___) ___-__-__" required>
+        <input type="text" class="input" placeholder="Адрес доставки" required>
+        <select class="input" required>
+          <option value="">Выберите салон для отгрузки</option>
+          <option>Салон №1 — ул. Центральная, 12</option>
+          <option>Салон №2 — пр. Мира, 45</option>
+          <option>Салон №3 — ул. Садовая, 8</option>
+        </select>
+        <button type="submit" class="btn btn-gold">Оформить заказ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПОДРОБНЕЕ О ТОВАРЕ -->
+  <div class="modal-bg" id="detailModal">
+    <div class="modal">
+      <button type="button" class="modal-close" data-close="detailModal">&times;</button>
+      <div class="card-spec" id="detailCat" style="text-transform: uppercase; font-weight: 700; color: var(--sage);"></div>
+      <h3 id="detailTitle" style="font-size: 20px; margin: 4px 0;"></h3>
+      <div class="card-price" id="detailPrice"></div>
+      <p class="muted" id="detailDesc" style="margin-bottom: 10px;"></p>
+      <p style="font-size: 13px; color: var(--forest); font-weight: 600;" id="detailSalons"></p>
+      <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 16px;" id="detailAddBtn">Добавить в корзину</button>
+    </div>
+  </div>
+  <style>
+    /* Вкладки в шапке */
+    .top-nav-tabs { display: flex; align-items: center; gap: 22px; }
+    .nav-tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 6px 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .nav-tab-btn:hover, .nav-tab-btn.active { color: var(--forest); border-bottom-color: var(--gold); }
+
+    /* Индикаторы ракурсов на картинке товара при ведении мышью (как на Askona) */
+    .hover-bars {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      gap: 5px;
+      pointer-events: none;
+    }
+    .hover-bar {
+      flex: 1;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(27, 59, 43, 0.22);
+      transition: background 0.2s ease;
+    }
+    .hover-bar.active { background: var(--forest); }
+    .slide-label {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* Полноценная корзина */
+    #cartModal .modal { max-width: 560px; }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: var(--bg);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qty-btn:hover { background: var(--border); }
+    .qty-val { padding: 0 10px; font-weight: 600; font-size: 14px; }
+
+    @media (max-width: 760px) {
+      .main-bar-row { flex-wrap: wrap; }
+      .top-nav-tabs { order: 3; width: 100%; border-top: 1px solid var(--border); padding-top: 8px; }
+    }
+  </style>
+
+  <style>
+    .clean-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .clean-hover-block {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+      transform-origin: center center;
+    }
+
+    .clean-hover-block:hover {
+      transform: scale(1.015);
+    }
+
+    /* Ровные частые вопросы без выезда за экран и с идеальным вращением плюсика строго по центру */
+    .clean-faq-list {
+      border-top: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .clean-faq-list .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 8px;
+      transform-origin: center center;
+      transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    .clean-faq-list .faq-item:hover {
+      transform: scale(1.008);
+    }
+
+    .clean-faq-list .faq-q {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-weight: 700;
+      font-size: 16.5px;
+      color: var(--forest);
+      cursor: pointer;
+    }
+
+    /* Симметричный крестик на CSS-линиях — крутится строго вокруг геометрического центра */
+    .faq-plus {
+      position: relative;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      font-size: 0;
+      color: transparent;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 50% 50%;
+    }
+
+    .faq-plus::before,
+    .faq-plus::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      background: var(--gold);
+      border-radius: 2px;
+      transition: background-color 0.25s ease;
+    }
+
+    .faq-plus::before {
+      width: 16px;
+      height: 2.2px;
+      transform: translate(-50%, -50%);
+    }
+
+    .faq-plus::after {
+      width: 2.2px;
+      height: 16px;
+      transform: translate(-50%, -50%);
+    }
+
+    .faq-item.open .faq-plus {
+      transform: rotate(45deg);
+    }
+
+    .faq-item.open .faq-plus::before,
+    .faq-item.open .faq-plus::after {
+      background: var(--forest);
+    }
+
+    .clean-faq-list .faq-a {
+      display: block !important;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      margin-top: 0;
+      padding-right: 36px;
+      color: var(--muted);
+      font-size: 14.5px;
+      transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.32s ease,
+                  margin-top 0.32s ease;
+    }
+
+    .clean-faq-list .faq-item.open .faq-a {
+      max-height: 180px;
+      opacity: 1;
+      margin-top: 10px;
+    }
+
+    /* Карта и подсветка 3 салонов */
+    .map-pin {
+      cursor: pointer;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .map-pin:hover,
+    .map-pin.active {
+      transform: scale(1.22);
+    }
+
+    .map-pin.active .pin-core {
+      fill: #C5A059 !important;
+      stroke: #1B3B2B !important;
+    }
+
+    .map-pin.active .pin-halo {
+      fill: rgba(197, 160, 89, 0.32) !important;
+    }
+
+    .salon-select-card {
+      cursor: pointer;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.3s ease,
+                  box-shadow 0.3s ease,
+                  background-color 0.3s ease !important;
+    }
+
+    .salon-select-card:hover {
+      transform: translateY(-3px) scale(1.015);
+      border-color: var(--sage);
+    }
+
+    .salon-select-card.active {
+      transform: translateY(-4px) scale(1.025);
+      border: 2px solid var(--gold) !important;
+      background-color: #FCF9F2 !important;
+      box-shadow: 0 14px 32px rgba(197, 160, 89, 0.28) !important;
+    }
+
+    /* Плавные модальные окна */
+    .modal-bg {
+      display: flex !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    .modal-bg.open {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    .modal-bg .modal {
+      opacity: 0 !important;
+      transform: translateY(18px) scale(0.95) !important;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.32s ease !important;
+      will-change: transform, opacity;
+    }
+
+    .modal-bg.open .modal {
+      opacity: 1 !important;
+      transform: translateY(0) scale(1) !important;
+    }
+
+    @media (max-width: 860px) {
+      .clean-grid-3 { grid-template-columns: 1fr; gap: 20px; }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const SVG_NS = 'http://w3.org';
+
+      const catalogItems = [
+        { id: 1, name: 'Диван «Осло»', cat: 'Диваны', price: 45900, rating: 4.9, pop: 1, spec: '215×95 см • Еврокнижка', salons: ['Центр', 'Север', 'Юг'], feats: ['Спальное место', 'Ящик для белья', 'Рассрочка 0%'], colors: ['Шалфей', 'Графит', 'Крем', 'Лесной орех'], desc: 'Прямой раскладной диван с независимым пружинным блоком, велюром антикоготь и вместительным бельевым ящиком.' },
+        { id: 2, name: 'Диван угловой «Берген»', cat: 'Диваны', price: 68500, rating: 5.0, pop: 2, spec: '255×160 см • Дельфин', salons: ['Центр', 'Север'], feats: ['Спальное место', 'Ящик для белья', 'Рассрочка 0%'], colors: ['Графит', 'Шалфей', 'Крем'], desc: 'Угловой диван со спальным местом 215×155 см и глубокой оттоманкой для хранения.' },
+        { id: 3, name: 'Диван 3-местный «Токио»', cat: 'Диваны', price: 54000, rating: 4.8, pop: 5, spec: '220×92 см • Пантограф', salons: ['Центр', 'Юг'], feats: ['Спальное место', 'Массив дерева', 'Рассрочка 0%'], colors: ['Лесной орех', 'Крем', 'Шалфей'], desc: 'Трёхместный диван на высоких опорах из массива дуба, подходит для уборки роботом-пылесосом.' },
+        { id: 4, name: 'Диван 2-местный «Милан»', cat: 'Диваны', price: 36900, rating: 4.9, pop: 8, spec: '168×88 см • Клик-кляк', salons: ['Север', 'Юг'], feats: ['Спальное место', 'Рассрочка 0%'], colors: ['Крем', 'Шалфей', 'Графит'], desc: 'Компактный диван в плотной рогожке премиум-класса для гостиной или спальни.' },
+        { id: 5, name: 'Диван-кровать «Прага»', cat: 'Диваны', price: 28900, rating: 4.7, pop: 11, spec: '195×90 см • Аккордеон', salons: ['Центр', 'Север', 'Юг'], feats: ['Спальное место', 'Ящик для белья'], colors: ['Шалфей', 'Крем', 'Лесной орех'], desc: 'Надёжный диван-кровать для ежедневного сна с ровным ортопедическим основанием.' },
+        { id: 6, name: 'Диван модульный «Лондон»', cat: 'Диваны', price: 74900, rating: 5.0, pop: 4, spec: '280×105 см • Модульный', salons: ['Центр'], feats: ['Спальное место', 'Ящик для белья', 'Рассрочка 0%'], colors: ['Графит', 'Крем', 'Шалфей', 'Лесной орех'], desc: 'Модульная система из 4 независимых секций, которую легко перестраивать под интерьер.' },
+
+        { id: 7, name: 'Шкаф «Верона» (2-дверный)', cat: 'Шкафы', price: 32500, rating: 4.9, pop: 3, spec: '100×58×220 см • Распашной', salons: ['Центр', 'Север', 'Юг'], feats: ['Ящик для белья', 'Рассрочка 0%'], colors: ['Крем', 'Лесной орех', 'Шалфей'], desc: 'Двухдверный шкаф с петлями с доводчиками, штангой для одежды и антресольной полкой.' },
+        { id: 8, name: 'Шкаф-купе «Модерн»', cat: 'Шкафы', price: 44800, rating: 4.8, pop: 7, spec: '180×60×230 см • Купе', salons: ['Центр', 'Север'], feats: ['Ящик для белья', 'Рассрочка 0%'], colors: ['Графит', 'Крем', 'Лесной орех'], desc: 'Вместительный шкаф-купе с бесшумным алюминиевым профилем и комбинированными фасадами.' },
+        { id: 9, name: 'Шкаф «Классика» (3-дверный)', cat: 'Шкафы', price: 49500, rating: 4.9, pop: 10, spec: '150×58×225 см • Распашной', salons: ['Центр', 'Юг'], feats: ['Ящик для белья', 'Массив дерева', 'Рассрочка 0%'], colors: ['Лесной орех', 'Крем'], desc: 'Трёхдверный шкаф с двумя выдвижными ящиками, отделением для платьев и 5 полками.' },
+        { id: 10, name: 'Шкаф распашной «Сканди»', cat: 'Шкафы', price: 27400, rating: 4.8, pop: 13, spec: '90×55×210 см • МДФ эмаль', salons: ['Север', 'Юг'], feats: ['Массив дерева'], colors: ['Крем', 'Шалфей'], desc: 'Светлый распашной шкаф с матовыми фасадами и ручками из натурального бука.' },
+        { id: 11, name: 'Шкаф открытый «Лофт»', cat: 'Шкафы', price: 22000, rating: 4.7, pop: 16, spec: '110×45×200 см • Стеллаж', salons: ['Центр', 'Север', 'Юг'], feats: ['Массив дерева'], colors: ['Лесной орех', 'Графит'], desc: 'Открытый гардероб-стеллаж на стальном каркасе с полками под натуральный орех.' },
+        { id: 12, name: 'Шкаф угловой «Премиум»', cat: 'Шкафы', price: 59800, rating: 5.0, pop: 9, spec: '135×135×235 см • Угловой', salons: ['Центр'], feats: ['Ящик для белья', 'Рассрочка 0%'], colors: ['Крем', 'Шалфей', 'Графит', 'Лесной орех'], desc: 'Глубокий угловой шкаф с внутренней LED-подсветкой штанги и системой плавного закрывания.' },
+
+        { id: 13, name: 'Кровать «Комфорт»', cat: 'Кровати', price: 28000, rating: 4.9, pop: 6, spec: '160×200 см • Мягкое изголовье', salons: ['Центр', 'Север', 'Юг'], feats: ['Спальное место', 'Рассрочка 0%'], colors: ['Крем', 'Шалфей', 'Графит'], desc: 'Двуспальная кровать со стеганым изголовьем в велюре и ортопедическим основанием.' },
+        { id: 14, name: 'Кровать «Сканди»', cat: 'Кровати', price: 31500, rating: 4.8, pop: 12, spec: '160×200 см • Массив бука', salons: ['Центр', 'Север'], feats: ['Спальное место', 'Массив дерева', 'Рассрочка 0%'], colors: ['Лесной орех', 'Крем'], desc: 'Кровать из натурального массива бука на высоких конусных опорах.' },
+        { id: 15, name: 'Кровать «София» (подъёмная)', cat: 'Кровати', price: 42900, rating: 5.0, pop: 14, spec: '180×200 см • Газлифт', salons: ['Центр', 'Юг'], feats: ['Спальное место', 'Ящик для белья', 'Рассрочка 0%'], colors: ['Шалфей', 'Крем', 'Графит'], desc: 'Кровать с надёжным подъёмным механизмом и вместительным бельевым коробом.' },
+        { id: 16, name: 'Кровать двуспальная «Милан»', cat: 'Кровати', price: 37400, rating: 4.9, pop: 17, spec: '160×200 см • Велюр', salons: ['Север', 'Юг'], feats: ['Спальное место', 'Рассрочка 0%'], colors: ['Графит', 'Шалфей', 'Лесной орех'], desc: 'Модель с широкими мягкими царгами и эргономичной спинкой для чтения.' },
+        { id: 17, name: 'Кровать «Ортопедик»', cat: 'Кровати', price: 18900, rating: 4.7, pop: 19, spec: '140×200 см • Металлокаркас', salons: ['Центр', 'Север', 'Юг'], feats: ['Спальное место'], colors: ['Крем', 'Графит'], desc: 'Практичная кровать с усиленным металлическим основанием и берёзовыми ламелями.' },
+        { id: 18, name: 'Стол обеденный «Лофт»', cat: 'Столы', price: 14900, rating: 4.9, pop: 15, spec: '140×80×75 см • Дуб/металл', salons: ['Центр', 'Север', 'Юг'], feats: ['Массив дерева'], colors: ['Лесной орех', 'Графит'], desc: 'Обеденный стол со столешницей под натуральный дуб и устойчивым металлическим подстольем.' },
+        { id: 19, name: 'Стол журнальный «Дуэт»', cat: 'Столы', price: 8400, rating: 4.8, pop: 21, spec: 'Ø70 + Ø50 см • Комплект', salons: ['Центр', 'Север', 'Юг'], feats: ['Массив дерева'], colors: ['Крем', 'Лесной орех', 'Шалфей'], desc: 'Комплект из двух журнальных столиков разной высоты для гостиной.' },
+        { id: 20, name: 'Стол письменный «Офис»', cat: 'Столы', price: 12600, rating: 4.8, pop: 20, spec: '120×60×75 см • 2 ящика', salons: ['Север', 'Юг'], feats: ['Ящик для белья'], colors: ['Крем', 'Лесной орех'], desc: 'Рабочий стол с двумя выдвижными ящиками на шариковых направляющих полного выдвижения.' },
+        { id: 21, name: 'Стол высокий «Бар»', cat: 'Столы', price: 16800, rating: 4.7, pop: 22, spec: '130×50×105 см • Барный', salons: ['Центр'], feats: ['Массив дерева'], colors: ['Лесной орех', 'Графит'], desc: 'Высокий барный стол с удобной металлической подножкой для кухни-гостиной.' },
+        { id: 22, name: 'Стол «Раскладной»', cat: 'Столы', price: 24500, rating: 5.0, pop: 18, spec: '130→180×85 см • Трансформер', salons: ['Центр', 'Север', 'Юг'], feats: ['Массив дерева', 'Рассрочка 0%'], colors: ['Крем', 'Лесной орех', 'Шалфей'], desc: 'Раскладной обеденный стол со скрытой вставкой-бабочкой на 6–8 персон.' }
+      ];
+
+      const paletteMap = {
+        'Шалфей': { dot: '#7A9D7E', main: '#7A9D7E', shade: '#5F8263', wood: '#7A5434' },
+        'Графит': { dot: '#3E4240', main: '#525754', shade: '#393D3B', wood: '#5C432E' },
+        'Крем': { dot: '#E8DFC8', main: '#EAE0C9', shade: '#D4C7A9', wood: '#8C6239' },
+        'Лесной орех': { dot: '#8C6239', main: '#966A41', shade: '#744F2E', wood: '#5A3B20' }
+      };
+
+      const slideNames = ['Спереди', 'В разрезе / сбоку', 'В интерьере'];
+
+      function buildRealisticFurniture(cat, slideIdx, colorName) {
+        const ns = ['http:/', 'www.w3.org', '2000', 'svg'].join('/');
+        const pal = paletteMap[colorName] || paletteMap['Шалфей'];
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', '156');
+        svg.setAttribute('height', '96');
+        svg.setAttribute('viewBox', '0 0 156 96');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', '#1B3B2B');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+
+        const el = (tag, attrs) => {
+          const n = document.createElementNS(ns, tag);
+          Object.keys(attrs).forEach(k => n.setAttribute(k, attrs[k]));
+          svg.appendChild(n);
+        };
+
+        el('ellipse', { cx: 78, cy: 84, rx: 52, ry: 4, fill: 'rgba(27,59,43,0.09)', stroke: 'none' });
+
+        if (cat === 'Диваны') {
+          if (slideIdx === 1) {
+            el('rect', { x: 18, y: 22, width: 16, height: 46, rx: 4, fill: pal.shade });
+            el('rect', { x: 34, y: 42, width: 98, height: 18, rx: 4, fill: pal.main });
+            el('rect', { x: 34, y: 60, width: 94, height: 14, rx: 2, fill: pal.shade });
+            el('path', { d: 'M36 36 q14 -8 26 0 v6 h-26 z', fill: '#FFFFFF' });
+            el('line', { x1: 24, y1: 68, x2: 24, y2: 81, stroke: pal.wood, 'stroke-width': '2.6' });
+            el('line', { x1: 124, y1: 74, x2: 124, y2: 81, stroke: pal.wood, 'stroke-width': '2.6' });
+          } else if (slideIdx === 2) {
+            el('path', { d: 'M22 36 L88 26 L88 52 L22 62 Z', fill: pal.main });
+            el('path', { d: 'M22 62 L88 52 L114 62 L48 72 Z', fill: pal.shade });
+            el('path', { d: 'M14 44 L22 42 L22 70 L14 72 Z', fill: pal.shade });
+            el('path', { d: 'M88 34 L96 32 L96 60 L88 62 Z', fill: pal.shade });
+            el('line', { x1: 48, y1: 72, x2: 48, y2: 81, stroke: pal.wood, 'stroke-width': '2.4' });
+            el('line', { x1: 110, y1: 63, x2: 110, y2: 81, stroke: pal.wood, 'stroke-width': '2.4' });
+            el('path', { d: 'M126 16 h16 l4 14 h-24 z', fill: '#F3DFB6', 'stroke-width': '1.8' });
+            el('line', { x1: 134, y1: 30, x2: 134, y2: 80, 'stroke-width': '1.8' });
+            el('line', { x1: 125, y1: 80, x2: 143, y2: 80, 'stroke-width': '1.8' });
+          } else {
+            el('rect', { x: 24, y: 20, width: 108, height: 24, rx: 6, fill: pal.main });
+            el('line', { x1: 78, y1: 20, x2: 78, y2: 44, 'stroke-width': '1.6' });
+            el('rect', { x: 22, y: 44, width: 112, height: 22, rx: 5, fill: pal.main });
+            el('line', { x1: 78, y1: 44, x2: 78, y2: 66, 'stroke-width': '1.6' });
+            el('rect', { x: 12, y: 36, width: 11, height: 32, rx: 4, fill: pal.shade });
+            el('rect', { x: 133, y: 36, width: 11, height: 32, rx: 4, fill: pal.shade });
+            el('line', { x1: 26, y1: 66, x2: 26, y2: 81, stroke: pal.wood, 'stroke-width': '2.6' });
+            el('line', { x1: 130, y1: 66, x2: 130, y2: 81, stroke: pal.wood, 'stroke-width': '2.6' });
+          }
+        } else if (cat === 'Шкафы') {
+          if (slideIdx === 1) {
+            el('rect', { x: 40, y: 10, width: 76, height: 68, rx: 3, fill: '#F7F3EA' });
+            el('rect', { x: 40, y: 10, width: 4, height: 68, fill: pal.main, stroke: 'none' });
+            el('rect', { x: 112, y: 10, width: 4, height: 68, fill: pal.main, stroke: 'none' });
+            el('line', { x1: 78, y1: 10, x2: 78, y2: 78 });
+            el('line', { x1: 44, y1: 24, x2: 74, y2: 24, 'stroke-width': '1.8' });
+            el('path', { d: 'M52 24 l-5 10 h10 z M64 24 l-5 10 h10 z', fill: pal.main, 'stroke-width': '1.5' });
+            el('line', { x1: 78, y1: 28, x2: 116, y2: 28 });
+            el('line', { x1: 78, y1: 46, x2: 116, y2: 46 });
+            el('rect', { x: 82, y: 52, width: 30, height: 10, rx: 1.5, fill: pal.main });
+            el('rect', { x: 82, y: 65, width: 30, height: 10, rx: 1.5, fill: pal.shade });
+          } else if (slideIdx === 2) {
+            el('path', { d: 'M32 14 L78 8 L78 76 L32 72 Z', fill: pal.main });
+            el('path', { d: 'M78 8 L94 14 L94 72 L78 76 Z', fill: pal.shade });
+            el('line', { x1: 55, y1: 11, x2: 55, y2: 74, 'stroke-width': '1.6' });
+            el('rect', { x: 106, y: 56, width: 26, height: 22, rx: 6, fill: pal.shade });
+            el('line', { x1: 112, y1: 78, x2: 112, y2: 82, stroke: pal.wood, 'stroke-width': '2.2' });
+            el('line', { x1: 126, y1: 78, x2: 126, y2: 82, stroke: pal.wood, 'stroke-width': '2.2' });
+          } else {
+            el('rect', { x: 44, y: 10, width: 68, height: 68, rx: 4, fill: pal.main });
+            el('rect', { x: 44, y: 62, width: 68, height: 16, rx: 2, fill: pal.shade });
+            el('line', { x1: 78, y1: 10, x2: 78, y2: 78 });
+            el('line', { x1: 72, y1: 36, x2: 72, y2: 46, stroke: '#C5A059', 'stroke-width': '2.5' });
+            el('line', { x1: 84, y1: 36, x2: 84, y2: 46, stroke: '#C5A059', 'stroke-width': '2.5' });
+            el('line', { x1: 50, y1: 78, x2: 50, y2: 83, stroke: pal.wood, 'stroke-width': '2.6' });
+            el('line', { x1: 106, y1: 78, x2: 106, y2: 83, stroke: pal.wood, 'stroke-width': '2.6' });
+          }
+        } else if (cat === 'Кровати') {
+          if (slideIdx === 1) {
+            el('rect', { x: 20, y: 24, width: 12, height: 54, rx: 3, fill: pal.shade });
+            el('rect', { x: 32, y: 56, width: 98, height: 20, rx: 3, fill: pal.main });
+            el('path', { d: 'M34 54 L126 24 L130 32 L38 62 Z', fill: '#FFFFFF' });
+            el('line', { x1: 88, y1: 56, x2: 102, y2: 38, 'stroke-width': '1.8' });
+          } else if (slideIdx === 2) {
+            el('path', { d: 'M42 22 L114 22 L114 46 L42 46 Z', fill: pal.shade });
+            el('path', { d: 'M42 46 L114 46 L124 72 L32 72 Z', fill: pal.main });
+            el('rect', { x: 52, y: 34, width: 22, height: 11, rx: 3, fill: '#FFFFFF' });
+            el('rect', { x: 82, y: 34, width: 22, height: 11, rx: 3, fill: '#FFFFFF' });
+            el('rect', { x: 12, y: 54, width: 16, height: 22, rx: 2, fill: pal.wood });
+            el('rect', { x: 128, y: 54, width: 16, height: 22, rx: 2, fill: pal.wood });
+          } else {
+            el('rect', { x: 26, y: 16, width: 104, height: 26, rx: 5, fill: pal.shade });
+            el('rect', { x: 38, y: 29, width: 36, height: 13, rx: 4, fill: '#FFFFFF' });
+            el('rect', { x: 82, y: 29, width: 36, height: 13, rx: 4, fill: '#FFFFFF' });
+            el('rect', { x: 22, y: 42, width: 112, height: 26, rx: 4, fill: pal.main });
+            el('line', { x1: 28, y1: 68, x2: 28, y2: 81, stroke: pal.wood, 'stroke-width': '2.6' });
+            el('line', { x1: 128, y1: 68, x2: 128, y2: 81, stroke: pal.wood, 'stroke-width': '2.6' });
+          }
+        } else {
+          if (slideIdx === 1) {
+            el('rect', { x: 14, y: 28, width: 128, height: 12, rx: 3, fill: pal.main });
+            el('rect', { x: 64, y: 28, width: 28, height: 12, fill: pal.shade });
+            el('line', { x1: 28, y1: 40, x2: 24, y2: 80, stroke: pal.wood, 'stroke-width': '2.5' });
+            el('line', { x1: 128, y1: 40, x2: 132, y2: 80, stroke: pal.wood, 'stroke-width': '2.5' });
+            el('line', { x1: 26, y1: 56, x2: 130, y2: 56, stroke: pal.wood, 'stroke-width': '1.8' });
+          } else if (slideIdx === 2) {
+            el('path', { d: 'M42 32 L114 32 L124 44 L32 44 Z', fill: pal.main });
+            el('line', { x1: 42, y1: 44, x2: 42, y2: 80, stroke: pal.wood, 'stroke-width': '2.4' });
+            el('line', { x1: 114, y1: 44, x2: 114, y2: 80, stroke: pal.wood, 'stroke-width': '2.4' });
+            el('path', { d: 'M14 30 v50 M14 54 h16 v26', stroke: pal.shade, 'stroke-width': '2.2' });
+            el('path', { d: 'M142 30 v50 M142 54 h-16 v26', stroke: pal.shade, 'stroke-width': '2.2' });
+          } else {
+            el('rect', { x: 22, y: 28, width: 112, height: 12, rx: 3, fill: pal.main });
+            el('line', { x1: 34, y1: 40, x2: 34, y2: 80, stroke: pal.wood, 'stroke-width': '2.6' });
+            el('line', { x1: 122, y1: 40, x2: 122, y2: 80, stroke: pal.wood, 'stroke-width': '2.6' });
+            el('line', { x1: 34, y1: 54, x2: 122, y2: 54, stroke: pal.wood, 'stroke-width': '1.8' });
+          }
+        }
+        return svg;
+      }
+
+      let activeCategory = 'Все';
+      let activeColorFilter = '';
+      let detailItemId = null;
+      const cart = new Array();
+
+      const gridEl = document.getElementById('productsGrid');
+      const headCountEl = document.getElementById('headCount');
+      const shownStatusEl = document.getElementById('shownStatus');
+      const pageTitleEl = document.getElementById('pageTitle');
+      const formatRub = v => v.toLocaleString('ru-RU') + ' ₽';
+
+      function switchMainView(viewName) {
+        document.querySelectorAll('.view-section').forEach(s => {
+          s.style.display = s.id === 'view-' + viewName ? 'block' : 'none';
+        });
+        document.querySelectorAll('.nav-tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.view === viewName);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach(b => {
+        b.addEventListener('click', () => switchMainView(b.dataset.view));
+      });
+
+      function renderCatalog() {
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        const minP = Number(document.getElementById('priceMin').value) || 0;
+        const maxP = Number(document.getElementById('priceMax').value) || Infinity;
+        const salons = Array.from(document.querySelectorAll('.salon-filter:checked')).map(c => c.value);
+        const feats = Array.from(document.querySelectorAll('.feat-filter:checked')).map(c => c.value);
+        const sort = document.getElementById('sortSelect').value;
+
+        let list = catalogItems.filter(it => {
+          if (activeCategory !== 'Все' && it.cat !== activeCategory) return false;
+          if (q && !it.name.toLowerCase().includes(q) && !it.spec.toLowerCase().includes(q)) return false;
+          if (it.price < minP || it.price > maxP) return false;
+          if (salons.length && !salons.every(s => it.salons.includes(s))) return false;
+          if (feats.length && !feats.every(f => it.feats.includes(f))) return false;
+          if (activeColorFilter && !it.colors.includes(activeColorFilter)) return false;
+          return true;
+        });
+
+        if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+        else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+        else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+        else list.sort((a, b) => a.pop - b.pop);
+
+        headCountEl.textContent = list.length + ' моделей';
+        shownStatusEl.textContent = 'Показано: ' + list.length + ' из ' + catalogItems.length;
+        gridEl.innerHTML = '';
+
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'grid-column:1/-1;background:#FFF;padding:32px;border-radius:14px;border:1px solid #E4DFD4;text-align:center;';
+          const h3 = document.createElement('h3');
+          h3.textContent = 'По выбранным параметрам моделей не найдено';
+          const p = document.createElement('p');
+          p.className = 'muted';
+          p.style.marginTop = '6px';
+          p.textContent = 'Попробуйте изменить диапазон цены или сбросить фильтры.';
+          empty.append(h3, p);
+          gridEl.appendChild(empty);
+          return;
+        }
+
+        list.forEach(item => {
+          const firstCol = item.colors.at(0);
+          const initCol = activeColorFilter && item.colors.includes(activeColorFilter) ? activeColorFilter : firstCol;
+          const card = document.createElement('article');
+          card.className = 'product-card';
+          card.dataset.selectedColor = initCol;
+
+          const stage = document.createElement('div');
+          stage.className = 'svg-stage';
+
+          const holder = document.createElement('div');
+          holder.className = 'svg-holder';
+          holder.appendChild(buildRealisticFurniture(item.cat, 0, initCol));
+
+          const badge = document.createElement('span');
+          badge.className = 'salon-badge';
+          badge.textContent = item.salons.length === 1 ? 'В 1 салоне' : 'В ' + item.salons.length + ' салонах';
+
+          const slideTag = document.createElement('span');
+          slideTag.className = 'slide-label';
+          slideTag.textContent = slideNames.at(0);
+
+          const bars = document.createElement('div');
+          bars.className = 'hover-bars';
+          for (let i = 0; i < 3; i++) {
+            const b = document.createElement('span');
+            b.className = 'hover-bar' + (i === 0 ? ' active' : '');
+            bars.appendChild(b);
+          }
+
+          stage.append(badge, slideTag, holder, bars);
+
+          let cur = 0;
+          stage.addEventListener('mousemove', e => {
+            const r = stage.getBoundingClientRect();
+            const nxt = Math.floor(Math.max(0, Math.min(0.99, (e.clientX - r.left) / r.width)) * 3);
+            if (nxt !== cur) {
+              cur = nxt;
+              holder.innerHTML = '';
+              holder.appendChild(buildRealisticFurniture(item.cat, cur, card.dataset.selectedColor));
+              slideTag.textContent = slideNames.at(cur);
+              bars.querySelectorAll('.hover-bar').forEach((b, i) => b.classList.toggle('active', i === cur));
+            }
+          });
+          stage.addEventListener('mouseleave', () => {
+            cur = 0;
+            holder.innerHTML = '';
+            holder.appendChild(buildRealisticFurniture(item.cat, 0, card.dataset.selectedColor));
+            slideTag.textContent = slideNames.at(0);
+            bars.querySelectorAll('.hover-bar').forEach((b, i) => b.classList.toggle('active', i === 0));
+          });
+
+          const priceEl = document.createElement('div');
+          priceEl.className = 'card-price';
+          priceEl.textContent = formatRub(item.price);
+
+          const titleEl = document.createElement('h3');
+          titleEl.className = 'card-title';
+          titleEl.textContent = item.name;
+
+          const specEl = document.createElement('div');
+          specEl.className = 'card-spec';
+          specEl.textContent = item.spec;
+
+          const meta = document.createElement('div');
+          meta.className = 'card-meta-row';
+
+          const swBox = document.createElement('div');
+          swBox.className = 'swatches';
+          item.colors.forEach(c => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'swatch-dot' + (c === initCol ? ' active' : '');
+            dot.style.background = paletteMap[c].dot;
+            dot.title = c;
+            dot.dataset.bg = paletteMap[c].bg;
+            dot.dataset.colorName = c;
+            swBox.appendChild(dot);
+          });
+
+          const rateEl = document.createElement('div');
+          rateEl.className = 'rating-tag';
+          const star = document.createElement('span');
+          star.textContent = '★ ';
+          rateEl.append(star, document.createTextNode(item.rating.toFixed(1)));
+          meta.append(swBox, rateEl);
+
+          const top = document.createElement('div');
+          top.append(stage, priceEl, titleEl, specEl, meta);
+
+          const delivEl = document.createElement('div');
+          delivEl.className = 'card-delivery';
+          delivEl.textContent = 'Доставка завтра • Рассрочка 0%';
+
+          const actBox = document.createElement('div');
+          actBox.className = 'card-actions';
+
+          const btnAdd = document.createElement('button');
+          btnAdd.type = 'button';
+          btnAdd.className = 'btn btn-primary';
+          btnAdd.dataset.add = item.id;
+          btnAdd.textContent = 'В корзину';
+
+          const btnDet = document.createElement('button');
+          btnDet.type = 'button';
+          btnDet.className = 'btn btn-outline';
+          btnDet.dataset.detail = item.id;
+          btnDet.textContent = 'Подробнее';
+
+          actBox.append(btnAdd, btnDet);
+          const bot = document.createElement('div');
+          bot.append(delivEl, actBox);
+
+          card.append(top, bot);
+          gridEl.appendChild(card);
+        });
+      }
+
+      function addToCart(item, col) {
+        const c = col || item.colors.at(0);
+        const ex = cart.find(e => e.item.id === item.id && e.color === c);
+        if (ex) ex.qty++;
+        else cart.push({ item, color: c, qty: 1 });
+        updateCartUI();
+      }
+
+      function updateCartUI() {
+        const qty = cart.reduce((s, e) => s + e.qty, 0);
+        const sum = cart.reduce((s, e) => s + e.item.price * e.qty, 0);
+        const deliv = sum === 0 ? 0 : (sum >= 40000 ? 0 : 900);
+        document.getElementById('headerCartCount').textContent = qty;
+        const box = document.getElementById('cartItemsList');
+        const tot = document.getElementById('cartModalTotal');
+        box.innerHTML = '';
+
+        if (!cart.length) {
+          const p = document.createElement('p');
+          p.className = 'muted';
+          p.textContent = 'Корзина пуста. Выберите мебель в каталоге.';
+          box.appendChild(p);
+          tot.textContent = 'Итого: 0 ₽';
+          return;
+        }
+
+        cart.forEach((e, i) => {
+          const row = document.createElement('div');
+          row.className = 'cart-row';
+
+          const info = document.createElement('div');
+          const st = document.createElement('strong');
+          st.textContent = e.item.name;
+          const sub = document.createElement('div');
+          sub.className = 'muted';
+          sub.style.fontSize = '12.5px';
+          sub.textContent = 'Цвет: ' + e.color + ' • ' + formatRub(e.item.price) + ' / шт.';
+          info.append(st, sub);
+
+          const ctrl = document.createElement('div');
+          ctrl.style.cssText = 'display:flex;align-items:center;gap:10px;';
+
+          const qBox = document.createElement('div');
+          qBox.className = 'qty-box';
+
+          const bDec = document.createElement('button');
+          bDec.type = 'button';
+          bDec.className = 'qty-btn';
+          bDec.dataset.dec = i;
+          bDec.textContent = '−';
+          const qVal = document.createElement('span');
+          qVal.className = 'qty-val';
+          qVal.textContent = e.qty;
+
+          const bInc = document.createElement('button');
+          bInc.type = 'button';
+          bInc.className = 'qty-btn';
+          bInc.dataset.inc = i;
+          bInc.textContent = '+';
+
+          qBox.append(bDec, qVal, bInc);
+
+          const bRem = document.createElement('button');
+          bRem.type = 'button';
+          bRem.dataset.remove = i;
+          bRem.style.cssText = 'background:none;border:none;color:#888;cursor:pointer;font-size:16px;';
+          bRem.textContent = '✕';
+
+          ctrl.append(qBox, bRem);
+          row.append(info, ctrl);
+          box.appendChild(row);
+        });
+
+        const delivStr = deliv === 0 ? 'Бесплатно' : formatRub(deliv);
+        tot.textContent = 'Товары (' + qty + ' шт.): ' + formatRub(sum) + ' • Доставка: ' + delivStr + ' • Итого: ' + formatRub(sum + deliv);
+      }
+
+      document.getElementById('visualCats').addEventListener('click', e => {
+        const c = e.target.closest('.vcat-card');
+        if (!c) return;
+        switchMainView('catalog');
+        document.querySelectorAll('.vcat-card').forEach(x => x.classList.remove('active'));
+        c.classList.add('active');
+        activeCategory = c.dataset.cat;
+        pageTitleEl.textContent = activeCategory === 'Все' ? 'Каталог мебели от 3 салонов' : activeCategory + ' от 3 салонов';
+        renderCatalog();
+      });
+
+      ['searchInput', 'priceMin', 'priceMax'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          switchMainView('catalog');
+          renderCatalog();
+        });
+      });
+      document.getElementById('sortSelect').addEventListener('change', renderCatalog);
+      document.querySelectorAll('.salon-filter, .feat-filter').forEach(cb => cb.addEventListener('change', renderCatalog));
+
+      document.getElementById('sidebarColorFilter').addEventListener('click', e => {
+        if (!e.target.classList.contains('cf-dot')) return;
+        const col = e.target.dataset.color;
+        document.querySelectorAll('.cf-dot').forEach(d => d.classList.remove('active'));
+        if (activeColorFilter === col) activeColorFilter = '';
+        else { activeColorFilter = col; e.target.classList.add('active'); }
+        renderCatalog();
+      });
+
+      function resetAll() {
+        switchMainView('catalog');
+        activeCategory = 'Все';
+        activeColorFilter = '';
+        ['searchInput', 'priceMin', 'priceMax'].forEach(id => { document.getElementById(id).value = ''; });
+        document.getElementById('sortSelect').value = 'popular';
+        document.querySelectorAll('.salon-filter, .feat-filter').forEach(cb => { cb.checked = false; });
+        document.querySelectorAll('.cf-dot').forEach(d => d.classList.remove('active'));
+        document.querySelectorAll('.vcat-card').forEach(c => c.classList.toggle('active', c.dataset.cat === 'Все'));
+        pageTitleEl.textContent = 'Каталог мебели от 3 салонов';
+        renderCatalog();
+      }
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', resetAll);
+      document.getElementById('resetAllLogo').addEventListener('click', e => { e.preventDefault(); resetAll(); });
+      const mBtn = document.getElementById('mobileFilterBtn');
+      if (mBtn) mBtn.addEventListener('click', () => document.getElementById('filterSidebar').classList.toggle('open'));
+
+      document.addEventListener('click', e => {
+        if (e.target.classList.contains('swatch-dot')) {
+          const card = e.target.closest('.product-card');
+          if (card) {
+            card.querySelectorAll('.swatch-dot').forEach(d => d.classList.remove('active'));
+            e.target.classList.add('active');
+            const newColor = e.target.dataset.colorName;
+            card.dataset.selectedColor = newColor;
+            const holder = card.querySelector('.svg-holder');
+            const title = card.querySelector('.card-title').textContent;
+            const cat = title.includes('Диван') ? 'Диваны' : title.includes('Шкаф') ? 'Шкафы' : title.includes('Кровать') ? 'Кровати' : 'Столы';
+            if (holder) {
+              holder.innerHTML = '';
+              holder.appendChild(buildRealisticFurniture(cat, 0, newColor));
+            }
+          }
+        }
+        const addId = e.target.getAttribute('data-add');
+        if (addId) {
+          const it = catalogItems.find(p => p.id === Number(addId));
+          const card = e.target.closest('.product-card');
+          if (it) {
+            addToCart(it, card ? card.dataset.selectedColor : it.colors.at(0));
+            const old = e.target.textContent;
+            e.target.textContent = 'Добавлено ✓';
+            setTimeout(() => { e.target.textContent = old; }, 750);
+          }
+        }
+        const inc = e.target.getAttribute('data-inc');
+        if (inc !== null) { cart.at(Number(inc)).qty++; updateCartUI(); }
+        const dec = e.target.getAttribute('data-dec');
+        if (dec !== null) {
+          const i = Number(dec);
+          if (cart.at(i).qty > 1) cart.at(i).qty--;
+          else cart.splice(i, 1);
+          updateCartUI();
+        }
+        const rem = e.target.getAttribute('data-remove');
+        if (rem !== null) { cart.splice(Number(rem), 1); updateCartUI(); }
+
+        const detId = e.target.getAttribute('data-detail');
+        if (detId) {
+          const it = catalogItems.find(p => p.id === Number(detId));
+          if (it) {
+            detailItemId = it.id;
+            document.getElementById('detailCat').textContent = it.cat + ' • ' + it.spec;
+            document.getElementById('detailTitle').textContent = it.name;
+            document.getElementById('detailPrice').textContent = formatRub(it.price);
+            document.getElementById('detailDesc').textContent = it.desc;
+            document.getElementById('detailSalons').textContent = 'В наличии в салонах: ' + it.salons.join(', ');
+            document.getElementById('detailModal').classList.add('open');
+          }
+        }
+        const closeId = e.target.getAttribute('data-close');
+        if (closeId) document.getElementById(closeId).classList.remove('open');
+        if (e.target.classList.contains('modal-bg')) e.target.classList.remove('open');
+      });
+
+      document.getElementById('detailAddBtn').addEventListener('click', () => {
+        const it = catalogItems.find(p => p.id === detailItemId);
+        if (it) addToCart(it, it.colors.at(0));
+        document.getElementById('detailModal').classList.remove('open');
+      });
+
+      document.getElementById('openCallBtn').addEventListener('click', () => document.getElementById('callModal').classList.add('open'));
+      document.getElementById('openCartBtn').addEventListener('click', () => { updateCartUI(); document.getElementById('cartModal').classList.add('open'); });
+
+      const pins = document.querySelectorAll('#view-delivery .map-pin');
+      const salonCards = document.querySelectorAll('#deliveryStoresGrid .salon-select-card');
+      const tip = document.getElementById('mapTooltip');
+      function highlightSalon(idx) {
+        pins.forEach(p => p.classList.toggle('active', p.dataset.salonIdx === String(idx)));
+        salonCards.forEach(c => c.classList.toggle('active', c.dataset.salonIdx === String(idx)));
+        const p = Array.from(pins).find(x => x.dataset.salonIdx === String(idx));
+        if (p && tip) { tip.textContent = p.dataset.store; tip.style.background = '#FCF9F2'; }
+      }
+      pins.forEach(p => p.addEventListener('click', () => highlightSalon(p.dataset.salonIdx)));
+      salonCards.forEach(c => c.addEventListener('click', () => highlightSalon(c.dataset.salonIdx)));
+
+      document.querySelectorAll('.faq-q').forEach(q => q.addEventListener('click', () => q.closest('.faq-item').classList.toggle('open')));
+
+      document.getElementById('callForm').addEventListener('submit', e => {
+        e.preventDefault();
+        alert('Спасибо! Консультант «СтройУют» перезвонит вам в течение 5 минут.');
+        e.target.reset();
+        document.getElementById('callModal').classList.remove('open');
+      });
+
+      document.getElementById('orderForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!cart.length) return alert('Добавьте хотя бы один товар в корзину.');
+        alert('Заказ успешно оформлен! Менеджер выбранного салона «СтройУют» свяжется с вами.');
+        cart.length = 0;
+        updateCartUI();
+        e.target.reset();
+        document.getElementById('cartModal').classList.remove('open');
+      });
+
+      renderCatalog();
+      updateCartUI();
+    })();
+  </script>
+  <script>
+    (function () {
+      const urls = {
+        vk: ['https:/', 'vk.com', 'solligital'].join('/'),
+        max: ['https:/', 'max.ru', 'u', 'f9LHodD0cOLff_QRFKRlmIDWWlXZOKc9Upd6td9jzYKd-xf8HxZVho6cBYQ'].join('/'),
+        tg: ['https:/', 't.me', 'Sol1igital'].join('/')
+      };
+      document.querySelectorAll('#socialLinks a[data-net]').forEach(a => {
+        const key = a.getAttribute('data-net');
+        if (urls[key]) a.href = urls[key];
+      });
+    })();
+  </script>
+
+</body>
+</html>
+
