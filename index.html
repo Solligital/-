@@ -309,11 +309,29 @@
       .stores-grid { grid-template-columns: 1fr; }
       .search-box, .header-phone { display: none; }
     }
-    @media (max-width: 540px) {
-      .products-grid { grid-template-columns: 1fr; }
-      .visual-cats { grid-template-columns: repeat(2, 1fr); }
-      h1 { font-size: 25px; }
+    .product-card { cursor: pointer; }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 12px; }
+      .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .product-card { padding: 10px; border-radius: 12px; }
+      .svg-stage { height: 115px; margin-bottom: 8px; }
+      .svg-stage svg { width: 112px; height: 70px; }
+      .salon-badge { font-size: 9.5px; padding: 2px 6px; top: 6px; left: 6px; }
+      .slide-label { display: none; }
+      .card-price { font-size: 16px; margin-bottom: 2px; }
+      .card-title { font-size: 13px; line-height: 1.25; margin-bottom: 4px; }
+      .card-spec, .card-delivery { display: none; }
+      .card-meta-row { margin-bottom: 8px; }
+      .swatch-dot { width: 14px; height: 14px; }
+      .rating-tag { font-size: 11px; }
+      .card-actions { flex-direction: column; gap: 6px; }
+      .card-actions .btn { width: 100%; padding: 8px 6px; font-size: 12px; }
+      .card-actions .btn-outline { display: none; }
+      .visual-cats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      h1 { font-size: 24px; }
     }
+
   </style>
 </head>
 <body>
@@ -1472,6 +1490,12 @@
       if (mBtn) mBtn.addEventListener('click', () => document.getElementById('filterSidebar').classList.toggle('open'));
 
       document.addEventListener('click', e => {
+                const clickedCard = e.target.closest('.product-card');
+        if (clickedCard && !e.target.closest('button')) {
+          const detBtn = clickedCard.querySelector('[data-detail]');
+          if (detBtn) detBtn.click();
+          return;
+        }
         if (e.target.classList.contains('swatch-dot')) {
           const card = e.target.closest('.product-card');
           if (card) {
